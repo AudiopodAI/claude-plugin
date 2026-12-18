@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "audiopod-studio",
+  "version": "0.6.0",
+  "description": "The full AudioPod toolkit: transcription, stem separation, noise removal, speaker separation, format conversion and audio to MIDI, plus music, text to speech, custom and designed voices, podcasts, audiobooks and article narration.",
+  "author": {
+    "name": "AudioPod",
+    "email": "support@audiopod.ai",
+    "url": "https://audiopod.ai"
+  },
+  "homepage": "https://audiopod.ai",
+  "repository": "https://github.com/AudiopodAI/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "transcription",
+    "stems",
+    "voiceover",
+    "music",
+    "podcast",
+    "audiobook"
+  ]
+}

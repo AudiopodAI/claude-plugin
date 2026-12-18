@@ -4,6 +4,13 @@ every entry's source directory exists with a .claude-plugin/plugin.json whose
 name and version match the entry, and each plugin has an MCP config with an
 https URL.
 
+Also checks the other agents' manifests stay in step with it: each plugin's
+Cursor manifest (.cursor-plugin/plugin.json) and Agent Plugins manifest
+(plugin.json) carry the same name and version, its Agent Plugins mcp.json
+points at the same URLs as .mcp.json, the Cursor marketplace lists both
+plugins, and the Gemini CLI extension (gemini-extension.json) has the
+marketplace version and the audiopod-studio URL.
+
 Usage: python3 scripts/check_claude_manifests.py [--root DIR]
 """
 import argparse
@@ -15,6 +22,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {"audiopod": "./plugins/audiopod", "audiopod-studio": "./plugins/audiopod-studio"}
 
 errors = []
+
+
+def read_json(path, label):
+    try:
+        with open(path) as fh:
+            return json.load(fh)
+    except (OSError, ValueError) as e:
+        errors.append(f"{label}: cannot read ({e.__class__.__name__})")
+        return None
+
+
+def server_urls(cfg, key="url"):
+    return {name: s.get(key) for name, s in (cfg or {}).get("mcpServers", {}).items()}
 
 
 def check_entry(root, market, entry):
@@ -56,6 +76,36 @@ def check_entry(root, market, entry):
     for server, cfg in servers.items():
         if not str(cfg.get("url", "")).startswith("https://"):
             errors.append(f"{name}: .mcp.json server {server} url is not https")
+    for other in (os.path.join(".cursor-plugin", "plugin.json"), "plugin.json"):
+        m = read_json(os.path.join(src, other), f"{name}: {other}")
+        if m is None:
+            continue
+        if m.get("name") != name:
+            errors.append(f"{name}: {other} name is {m.get('name')!r}")
+        if m.get("version") != entry.get("version"):
+            errors.append(f"{name}: {other} version {m.get('version')} != marketplace {entry.get('version')}")
+    agent_mcp = read_json(os.path.join(src, "mcp.json"), f"{name}: mcp.json")
+    if agent_mcp is not None and server_urls(agent_mcp) != server_urls({"mcpServers": servers}):
+        errors.append(f"{name}: mcp.json servers {server_urls(agent_mcp)} != .mcp.json {server_urls({'mcpServers': servers})}")
+
+
+def check_other_agents(root, market):
+    version = market.get("metadata", {}).get("version")
+    cursor = read_json(os.path.join(root, ".cursor-plugin", "marketplace.json"), ".cursor-plugin/marketplace.json")
+    if cursor is not None:
+        sources = {e.get("name"): e.get("source") for e in cursor.get("plugins", []) if isinstance(e, dict)}
+        for name, source in EXPECTED.items():
+            if sources.get(name) != source[2:]:
+                errors.append(f".cursor-plugin/marketplace.json: {name} source is {sources.get(name)!r}, expected {source[2:]!r}")
+        if cursor.get("metadata", {}).get("version") != version:
+            errors.append(f".cursor-plugin/marketplace.json: version differs from marketplace {version}")
+    gemini = read_json(os.path.join(root, "gemini-extension.json"), "gemini-extension.json")
+    if gemini is not None:
+        if gemini.get("version") != version:
+            errors.append(f"gemini-extension.json: version {gemini.get('version')} != marketplace {version}")
+        studio = read_json(os.path.join(root, "plugins", "audiopod-studio", ".mcp.json"), "audiopod-studio: .mcp.json")
+        if studio is not None and server_urls(gemini, "httpUrl") != server_urls(studio):
+            errors.append(f"gemini-extension.json: servers {server_urls(gemini, 'httpUrl')} != audiopod-studio .mcp.json {server_urls(studio)}")
 
 
 def main():
@@ -74,6 +124,7 @@ def main():
             errors.append(f"marketplace.json: entry {entry!r} is not an object")
             continue
         check_entry(args.root, market, entry)
+    check_other_agents(args.root, market)
 
     if errors:
         for e in errors:

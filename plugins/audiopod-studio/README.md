@@ -20,6 +20,9 @@ links.
   compose a song you can reshape in plain words before it is recorded.
 - **Custom voices**: create a voice from a sample you have the rights to, or
   re-voice a recording.
+- **Podcasts, audiobooks, article narration, and voice design**: these skills
+  use AudioPod's REST API, so they need a shell and an API key in the
+  `AUDIOPOD_API_KEY` environment variable.
 
 Slash commands: `/audiopod-studio:transcribe`, `/audiopod-studio:stems`, `/audiopod-studio:midi`,
 `/audiopod-studio:tts`, `/audiopod-studio:status`.

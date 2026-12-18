@@ -216,6 +216,8 @@ class ClaudeMarketplace(Base):
         root = os.path.join(self.tmp, "repo")
         shutil.copytree(os.path.join(ROOT, ".claude-plugin"), os.path.join(root, ".claude-plugin"))
         shutil.copytree(os.path.join(ROOT, "plugins"), os.path.join(root, "plugins"))
+        shutil.copytree(os.path.join(ROOT, ".cursor-plugin"), os.path.join(root, ".cursor-plugin"))
+        shutil.copy(os.path.join(ROOT, "gemini-extension.json"), root)
         path = os.path.join(root, ".claude-plugin", "marketplace.json")
         m = load(path)
         mutate(m)
@@ -232,6 +234,29 @@ class ClaudeMarketplace(Base):
 
     def test_d6_expected_plugin_missing(self):
         self.assertFails(self.market(lambda m: m["plugins"].pop(1)), "audiopod-studio is not listed")
+
+
+    def test_other_agent_manifest_version_drift(self):
+        def bump(m):
+            m["metadata"]["version"] = "9.9.9"
+            for e in m["plugins"]:
+                e["version"] = "9.9.9"
+                path = os.path.join(self.tmp, "repo", e["source"], ".claude-plugin", "plugin.json")
+                pm = load(path)
+                pm["version"] = "9.9.9"
+                write(path, json.dumps(pm))
+        result = self.market(bump)
+        self.assertFails(result, "audiopod: .cursor-plugin/plugin.json version ")
+        self.assertFails(result, "audiopod-studio: plugin.json version ")
+        self.assertFails(result, "gemini-extension.json: version ")
+
+    def test_agent_mcp_url_drift(self):
+        def drift(m):
+            path = os.path.join(self.tmp, "repo", "plugins", "audiopod", "mcp.json")
+            cfg = load(path)
+            cfg["mcpServers"]["audiopod"]["url"] = "https://mcp.audiopod.ai"
+            write(path, json.dumps(cfg))
+        self.assertFails(self.market(drift), "audiopod: mcp.json servers")
 
 
 if __name__ == "__main__":

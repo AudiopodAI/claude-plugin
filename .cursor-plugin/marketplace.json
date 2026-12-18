@@ -1,0 +1,23 @@
+{
+  "name": "audiopod",
+  "owner": {
+    "name": "AudioPod",
+    "email": "support@audiopod.ai"
+  },
+  "metadata": {
+    "description": "AudioPod's audio tools for Cursor over AudioPod's hosted MCP server.",
+    "version": "0.6.0"
+  },
+  "plugins": [
+    {
+      "name": "audiopod",
+      "source": "plugins/audiopod",
+      "description": "AudioPod's audio-processing tools: transcribe recordings with speaker labels and subtitles, split songs into stems, remove background noise, separate speakers, convert formats, and convert audio to MIDI."
+    },
+    {
+      "name": "audiopod-studio",
+      "source": "plugins/audiopod-studio",
+      "description": "The full AudioPod toolkit: transcription, stem separation, noise removal, speaker separation, format conversion and audio to MIDI, plus music, text to speech, custom and designed voices, podcasts, audiobooks and article narration."
+    }
+  ]
+}
