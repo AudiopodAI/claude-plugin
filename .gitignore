@@ -1,2 +1,3 @@
 plugins/*/evals/results/
 dist/
+__pycache__/
