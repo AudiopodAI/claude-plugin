@@ -1,0 +1,10 @@
+{
+  "name": "audiopod",
+  "version": "0.6.0",
+  "description": "The full AudioPod toolkit: transcription, stem separation, noise removal, speaker separation, format conversion and audio to MIDI, plus music, text to speech, custom and designed voices, podcasts, audiobooks and article narration.",
+  "mcpServers": {
+    "audiopod": {
+      "httpUrl": "https://mcp.audiopod.ai"
+    }
+  }
+}

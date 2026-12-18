@@ -1,0 +1,22 @@
+{
+  "name": "audiopod",
+  "version": "0.6.0",
+  "description": "AudioPod's audio-processing tools: transcribe recordings with speaker labels and subtitles, split songs into stems, remove background noise, separate speakers, convert formats, and convert audio to MIDI.",
+  "author": {
+    "name": "AudioPod",
+    "email": "support@audiopod.ai"
+  },
+  "homepage": "https://audiopod.ai",
+  "repository": "https://github.com/AudiopodAI/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "transcription",
+    "subtitles",
+    "stems",
+    "denoise",
+    "midi",
+    "podcast"
+  ],
+  "logo": "assets/icon.png"
+}

@@ -19,7 +19,10 @@ This repo holds no server code: the tools live behind those endpoints. To change
 | `plugins/*/skills/*/SKILL.md` | Agent skills: when and how to call each MCP tool | per plugin |
 | `plugins/*/commands/` | Claude Code slash commands | Claude only |
 | `plugins/*/evals/` | Prompt evals (and graders) for the skills | not shipped |
-| `scripts/` | CI checks and the OpenAI ZIP build | — |
+| `.cursor-plugin/marketplace.json`, `plugins/*/.cursor-plugin/plugin.json` | Cursor marketplace and plugin manifests | Cursor |
+| `plugins/*/plugin.json`, `plugins/*/mcp.json` | Agent Plugins manifest and MCP config | Kiro and other Agent Plugins clients |
+| `gemini-extension.json`, `GEMINI.md`, `skills` (link to `plugins/audiopod-studio/skills`) | Gemini CLI extension | Gemini CLI |
+| `scripts/` | CI checks and the OpenAI ZIP build | not shipped |
 
 ## Rules
 
@@ -27,6 +30,9 @@ This repo holds no server code: the tools live behind those endpoints. To change
 - `plugins/audiopod/` is Claude-only and may use Claude wording.
 - The two plugins' skills overlap but are maintained separately. When you fix a skill that exists in both, fix both copies.
 - Both plugins register an MCP server named `audiopod`. Never tell users to install both.
+- Every manifest of a plugin carries the same name and version, and every MCP config of a plugin points at the same endpoint. Bump all of them together; `scripts/check_claude_manifests.py` fails on drift.
+- MCP configs carry no credentials: clients sign in with OAuth. The Agent Plugins format forbids secrets in `headers`, so API-key setup lives in the README only.
+- `audiopod-podcast`, `audiopod-audiobook`, `audiopod-article-reader` and `audiopod-voice-design` call the REST API with `curl` and `AUDIOPOD_API_KEY`, because the MCP server has no tools for them. Check any endpoint or field you add against the live spec at https://api.audiopod.ai/api/v1/openapi.json.
 - Don't name the AI models or vendors behind AudioPod's tools in any user-facing text: skills, READMEs, listing copy. Describe capabilities ("AudioPod's transcription"), not engines.
 - Never invent prices, credit costs or limits. Link to https://audiopod.ai/pricing or https://audiopod.ai/pricing.md instead.
 - Skills must never make up results: no invented transcripts, stems or job outcomes. The evals check this (e.g. `no-invented-transcript`).
